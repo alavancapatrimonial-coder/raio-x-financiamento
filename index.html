@@ -4,309 +4,385 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Raio-X do Financiamento</title>
-<meta name="description" content="Veja quanto do seu financiamento virou patrimônio, quanto foi embora em juros e quanto você economizaria no consórcio.">
+<meta name="description" content="Descubra quanto do seu financiamento já virou patrimônio, quanto foi embora em juros e como substituir essa dívida por um consórcio sem juros.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: consultor firme e transparente — números do cliente primeiro, argumento depois
-   IDEA: um raio-X do contrato: cada parcela separada entre o que virou patrimônio e o que virou juros
-   PICTURE: barra patrimônio × juros e gráfico ano a ano, grandes, logo abaixo do número-choque
-   COLOUR and TYPE: Racon navy #002E5F dominante, ciano #00B3E7 apoio, vermelho Alavanca #ee3124 para juros; Montserrat (fallback de Axiforma)
-   LAYOUT: faixa navy de topo, formulário em coluna calma, resultado em seções abríveis empilhadas */
+/* VOICE: consultoria patrimonial de alto padrão — calma, precisa, sem gritaria; os números do cliente fazem o impacto
+   IDEA: um laudo/raio-X do contrato, emitido por uma consultoria: capa navy, laudo em folhas brancas
+   PICTURE: barra patrimônio × juros e o número dos juros pagos, grandes, logo abaixo da capa
+   COLOUR and TYPE: navy Racon #002E5F dominante, ciano #00B3E7 de apoio, vermelho Alavanca #ee3124 só para juros e CTA; DM Serif Display nos títulos, Montserrat no resto
+   LAYOUT: coluna única de 880px, folhas com o mesmo respiro; CTAs só em 3 pontos de decisão + botão fixo */
 :root{color-scheme:light dark;
- --bg:light-dark(#f3f6fa,#07172b);--card:light-dark(#ffffff,#0d2340);--card2:light-dark(#eef3f9,#122d50);
- --ink:light-dark(#0b1a2e,#eef4fb);--ink2:light-dark(#3c4f68,#b5c4d8);--muted:light-dark(#66788f,#8ea2bb);
- --line:light-dark(#d6dfeb,#21406a);--navy:#002E5F;--cyan:#00B3E7;--red:#ee3124;--green:light-dark(#0f8a5f,#33c08a);
- --wa:#25d366;--r:14px}
+ --bg:light-dark(#f4f6f9,#06121f);--paper:light-dark(#ffffff,#0c1c30);--paper2:light-dark(#f2f5f9,#112640);
+ --ink:light-dark(#0b1626,#edf3fa);--ink2:light-dark(#3d4d63,#b8c6d8);--muted:light-dark(#6b7a8f,#8a9db5);
+ --line:light-dark(#e3e9f0,#1e3a5c);--navy:#002E5F;--navy2:#00234a;--cyan:#00B3E7;--red:#ee3124;
+ --green:light-dark(#0e8a5d,#3cc48f);--loss:light-dark(#d9362b,#ff6b5f);
+ --r:18px;--shadow:0 1px 2px #0b16260d,0 8px 24px #0b16260f;
+ --gut:max(5vw,18px);--serif:"DM Serif Display",Georgia,serif;--sans:Montserrat,Calibri,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:20px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,Calibri,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-.top{background:var(--navy);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px) clamp(56px,7vw,88px)}
-.brand{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;font-weight:700;color:#cfe6f5;margin-bottom:22px}
-.brand b{color:#fff}.brand .x{color:var(--cyan)}
-.top h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 12px;text-wrap:balance;max-width:820px;font-weight:800}
-.top p{margin:0;max-width:640px;color:#cfe0ef;font-size:17px}
-.wrap{max-width:900px;margin:-48px auto 0;padding:0 max(4vw,14px) 110px;position:relative}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,3vw,26px);margin-bottom:16px}
-.card h2,summary h2{font-size:19px;margin:0 0 14px;line-height:1.25}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
-label{display:block;font-size:14px;font-weight:600;color:var(--ink2);margin-bottom:6px}
-.opt{color:var(--muted);font-weight:500;font-size:13px}
-input,select{width:100%;min-height:46px;padding:10px 12px;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:16px Montserrat,system-ui,sans-serif}
-input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
-.row{display:flex;gap:8px}
+b,strong{font-weight:700}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* capa */
+.cover{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 85% -10%,#0a4a8a 0%,var(--navy) 45%,var(--navy2) 100%);color:#fff;padding:clamp(28px,5vw,56px) var(--gut) clamp(96px,12vw,140px)}
+.cover svg.arcs{position:absolute;right:-120px;top:-140px;width:min(620px,90vw);opacity:.18;pointer-events:none}
+.cover .in{position:relative;max-width:880px;margin:0 auto}
+.brand{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-size:13px;font-weight:600;letter-spacing:.02em;color:#cfe3f3}
+.brand b{color:#fff;font-weight:700}.brand i{width:1px;height:14px;background:#ffffff40}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,7vw,68px);line-height:1.02;letter-spacing:-.01em;margin:clamp(28px,5vw,48px) 0 18px;text-wrap:balance;max-width:760px}
+h1 em{font-style:italic;color:var(--cyan)}
+.lede{font-size:clamp(17px,2.2vw,19px);line-height:1.55;color:#d6e4f1;max-width:620px;margin:0}
+.wrap{box-sizing:content-box;max-width:880px;margin:calc(-1 * clamp(64px,9vw,96px)) auto 0;padding:0 var(--gut) 120px;position:relative}
+
+/* folhas */
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:clamp(20px,3.6vw,32px);margin-bottom:18px}
+.sheet>h2,.sec>summary h2{font-family:var(--serif);font-weight:400;font-size:clamp(24px,3.2vw,30px);line-height:1.15;margin:0 0 6px}
+.kick{color:var(--muted);font-size:14px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+.grid .full{grid-column:1/-1}
+label{display:block;font-size:13.5px;font-weight:600;color:var(--ink2);margin-bottom:7px}
+.opt{color:var(--muted);font-weight:500}
+input,select{width:100%;height:50px;padding:0 14px;background:var(--paper2);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:500 16px var(--sans);transition:border-color .15s,background .15s}
+input:hover,select:hover{border-color:light-dark(#c7d3e0,#2c4f78)}
+input:focus,select:focus{outline:none;border-color:var(--cyan);background:var(--paper);box-shadow:0 0 0 4px #00b3e722}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.row{display:flex;gap:10px}.row>*:first-child{flex:1.6}.row>*:last-child{flex:1}
+.divider{height:1px;background:var(--line);margin:22px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card2);color:var(--ink2);cursor:pointer;font:600 15px Montserrat,sans-serif}
-.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
-:root:not([data-theme=light]) .chip[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#04223d}
-.seg .chip{flex:1}
-.btn{display:block;width:100%;min-height:52px;padding:14px;border:0;border-radius:12px;background:var(--red);color:#fff;font:800 17px Montserrat,sans-serif;cursor:pointer;text-align:center;text-decoration:none;margin-top:16px}
-.btn:hover{filter:brightness(1.06)}
-.btn.wa{background:var(--wa);color:#05310f}
-.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
-.erro{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--red) 12%,transparent);border:1px solid var(--red);font-size:15px}
-.note{margin-top:12px;font-size:13px;color:var(--muted)}
-.mode{display:none;background:color-mix(in srgb,var(--cyan) 15%,transparent);border:1px solid var(--cyan);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:16px}
-#res{display:none}
-.hero{background:var(--navy);color:#fff;border-radius:var(--r);padding:clamp(22px,4vw,34px);margin-bottom:16px}
-.hero .l{font-weight:700;color:#cfe6f5;font-size:15px}
-.hero .big{font-size:clamp(38px,8vw,64px);font-weight:800;line-height:1.05;color:#ff6a5f;margin:6px 0 10px;white-space:nowrap}
-.hero .s{color:#dce8f3;font-size:16px;max-width:640px}
-.xray{display:flex;height:40px;border-radius:10px;overflow:hidden;margin:18px 0 8px;background:#ffffff22}
-.xray div{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;transition:width .9s ease}
-.xray .a{background:#33c08a;color:#04301f}.xray .j{background:#ff6a5f;color:#3a0603}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#cfe0ef}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}
-.kpi{background:var(--card2);border-radius:12px;padding:14px}
-.kpi .l{font-size:13px;color:var(--muted);font-weight:600}
-.kpi .v{font-size:clamp(18px,2.6vw,22px);font-weight:800;white-space:nowrap}
-.v.g{color:var(--green)}.v.r{color:var(--red)}.v.c{color:var(--navy)}:root:not([data-theme=light]) .v.c{color:var(--cyan)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .v.c{color:var(--cyan)}}
-.taxa{margin-top:14px;font-size:14px;color:var(--ink2)}
-details.card{padding:0}
-details.card>summary{list-style:none;cursor:pointer;padding:clamp(18px,3vw,24px);display:flex;justify-content:space-between;gap:12px;align-items:center}
-details.card>summary::-webkit-details-marker{display:none}
-details.card>summary h2{margin:0}
-details.card>summary::after{content:"+";font-size:24px;font-weight:700;color:var(--muted);flex:none}
-details[open].card>summary::after{content:"–"}
-.body{padding:0 clamp(18px,3vw,26px) clamp(18px,3vw,26px)}
-.body p{margin:0 0 12px}
-.fig{position:relative;height:200px;margin:8px 0}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.marcos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
-.marco{background:var(--card2);border-radius:12px;padding:14px;font-size:15px}
-.marco h3{margin:0 0 8px;font-size:16px}
-.marco div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-top:1px solid var(--line)}
-.marco b{white-space:nowrap}
-.deve{background:var(--red);color:#fff;border-radius:4px;padding:0 5px;font-size:12px;font-weight:800}
-.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin:12px 0}
-.col{border:1px solid var(--line);border-radius:12px;padding:16px}
-.col.win{border:2px solid var(--green)}
-.col .t{font-weight:700;color:var(--ink2);font-size:14px}
-.col .big{font-size:clamp(24px,4vw,30px);font-weight:800;white-space:nowrap}
-.eco{background:color-mix(in srgb,var(--green) 12%,transparent);border-radius:12px;padding:16px;text-align:center}
-.eco .n{font-size:clamp(28px,6vw,40px);font-weight:800;color:var(--green);white-space:nowrap}
-.ages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
-.ages div{background:var(--card2);border-radius:12px;padding:12px;text-align:center}
-.ages b{display:block;font-size:22px}
-.list{margin:8px 0 0;padding-left:20px}.list li{margin-bottom:6px}
-.box{background:var(--card2);border-radius:12px;padding:14px 16px;margin-top:12px;font-size:15px}
-.ops{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.calma{background:light-dark(#e8f6fc,#0b2a44);border:1px solid var(--cyan);border-radius:var(--r);padding:clamp(20px,3.5vw,30px);margin-bottom:16px}
-.calma h2{font-size:clamp(22px,3.4vw,28px);line-height:1.15;margin:0 0 10px;text-wrap:balance}
-.calma p{margin:0 0 10px;font-size:17px;max-width:680px}
-.calma .num{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin:14px 0 4px}
-.calma .num div{background:var(--card);border-radius:12px;padding:12px 14px}
-.calma .num b{display:block;font-size:clamp(20px,3vw,24px);white-space:nowrap}
-.ok{display:none;margin-top:12px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--green) 14%,transparent);border:1px solid var(--green);font-size:15px}
-.chip.sel{background:var(--red);border-color:var(--red);color:#fff}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--paper2);color:var(--ink2);cursor:pointer;font:600 14.5px var(--sans);transition:all .15s}
+.chip:hover{border-color:var(--cyan)}
+.chip[aria-pressed=true],.chip.sel{background:var(--navy);border-color:var(--navy);color:#fff}
+:root:not([data-theme=light]) .chip[aria-pressed=true],:root:not([data-theme=light]) .chip.sel{background:light-dark(var(--navy),var(--cyan));border-color:light-dark(var(--navy),var(--cyan));color:light-dark(#fff,#04223d)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:360px}
+.note{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.foldout{margin-top:4px}.foldout>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;font-size:15px;color:var(--ink2)}
+.foldout>summary::-webkit-details-marker{display:none}
+.foldout>summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s;margin:0 4px}
+.foldout[open]>summary::before{transform:rotate(45deg)}
+.foldout .grid{margin-top:12px}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:0 24px;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 16.5px var(--sans);letter-spacing:.01em;cursor:pointer;text-decoration:none;transition:transform .15s,box-shadow .15s,filter .15s;box-shadow:0 8px 20px #ee312433}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.btn::after{content:"→";font-weight:500}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn.ghost::after,.btn.plain::after{content:none}
+.btn.done{background:var(--green);box-shadow:none}.btn.done::after{content:"✓"}
+.btn[disabled]{opacity:.7;cursor:progress;transform:none}
+.cta{margin-top:24px;display:grid;gap:10px;justify-items:center;text-align:center}
+.cta .btn{max-width:460px}
+.cta small{font-size:13px;color:var(--muted)}
+.erro{display:none;margin-top:14px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--red) 9%,transparent);border:1px solid color-mix(in srgb,var(--red) 45%,transparent);font-size:14.5px}
+.mode{display:none;background:var(--paper);border:1px dashed var(--cyan);border-radius:12px;padding:12px 16px;font-size:14px;margin-bottom:18px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-button.btn{font-family:Montserrat,sans-serif}
-.sug{background:var(--card2);border-left:4px solid var(--cyan);border-radius:10px;padding:14px 16px;font-size:15px}
-.sug .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-top:10px}
-.sug .kv b{display:block;font-size:19px;white-space:nowrap}
-.adj{margin-top:12px}.adj>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.fab{border:0;cursor:pointer;font-family:Montserrat,sans-serif;position:fixed;right:16px;bottom:16px;z-index:5;display:none;background:var(--wa);color:#05310f;font-weight:800;padding:14px 18px;border-radius:999px;text-decoration:none;box-shadow:0 8px 24px #0004}
-.foot{font-size:13px;color:var(--muted);margin-top:18px;text-align:center}
-@media(max-width:600px){.ages{grid-template-columns:1fr}.hero .big{white-space:normal}}
-@media(prefers-reduced-motion:reduce){.xray div{transition:none}}
-@media print{.top{padding-bottom:20px}.wrap{margin-top:0}form,.fab,.btn,.ops{display:none!important}details>.body{display:block!important}#res{display:block}}
+
+/* resultado */
+#res{display:none}
+.hero{background:var(--navy);color:#fff;border-radius:var(--r);padding:clamp(24px,4.4vw,40px);margin:28px 0 18px;box-shadow:var(--shadow)}
+.hero .l{font-size:14px;font-weight:600;color:#bcd6ea}
+.hero .big{font-family:var(--sans);font-weight:800;font-size:clamp(42px,8.5vw,72px);line-height:1;letter-spacing:-.02em;color:#ff7a6f;margin:10px 0 14px}
+.hero .s{font-size:17px;color:#dbe7f2;max-width:620px}
+.xray{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:26px 0 12px;background:#ffffff1f}
+.xray div{transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.xray .a{background:#3cc48f}.xray .j{background:#ff7a6f}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:13.5px;color:#cfe0ef}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.legend b{color:#fff;margin-left:4px}
+.alert{display:none;margin:28px 0 0;padding:14px 18px;border-radius:12px;background:var(--paper);border:1px solid #f2b705;font-size:14.5px}
+
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kpi{grid-column:span 2;background:var(--paper2);border-radius:14px;padding:16px 18px}
+.kpi.w3{grid-column:span 3}
+.kpi .l{font-size:13px;color:var(--muted);font-weight:600}
+.kpi .v{font-size:clamp(19px,2.6vw,23px);font-weight:800;letter-spacing:-.01em;margin-top:4px;white-space:nowrap}
+.v.g{color:var(--green)}.v.r{color:var(--loss)}
+.deve{display:inline-block;background:var(--red);color:#fff;border-radius:5px;padding:0 6px;font-size:11px;font-weight:800;letter-spacing:.04em;vertical-align:1px}
+.ages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.ages div{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.ages span{font-size:13px;color:var(--muted)}.ages b{display:block;font-size:24px;margin-top:2px}
+.meta{margin:16px 0 0;font-size:13.5px;color:var(--muted)}
+
+.calm{background:linear-gradient(160deg,light-dark(#eaf7fd,#0a2a45),light-dark(#ffffff,#0c1c30));border:1px solid light-dark(#bfe8f8,#1d4a70);border-radius:var(--r);padding:clamp(24px,4.4vw,40px);margin-bottom:18px;box-shadow:var(--shadow)}
+.calm h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4.4vw,40px);line-height:1.08;margin:0 0 14px;text-wrap:balance}
+.calm p{font-size:17px;max-width:640px;margin:0 0 14px;color:var(--ink2)}
+.duo{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:14px;margin:22px 0 8px}
+.duo>div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.duo span{font-size:13px;color:var(--muted);display:block}
+.duo b{font-size:clamp(22px,3.4vw,28px);display:block;margin-top:2px}
+.duo .arrow{border:0;background:none;padding:0;font-size:24px;color:var(--muted);display:flex;align-items:center}
+.fine{font-size:13px;color:var(--muted);margin:12px 0 0}
+
+.sec{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:18px}
+.sec>summary{list-style:none;cursor:pointer;padding:clamp(20px,3.6vw,30px);display:flex;justify-content:space-between;align-items:center;gap:16px}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary h2{margin:0}
+.sec>summary::after{content:"";flex:none;width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;margin-right:6px}
+.sec[open]>summary::after{transform:rotate(-135deg)}
+.sec .body{padding:0 clamp(20px,3.6vw,32px) clamp(22px,3.6vw,32px)}
+.body p{margin:0 0 12px;color:var(--ink2)}
+.fig{position:relative;height:210px;margin:14px 0 6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend.dk{color:var(--muted);margin-bottom:18px}
+.marcos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px}
+.marco{border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:14.5px}
+.marco h3{margin:0 0 8px;font-size:16px}
+.marco div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
+.marco b{white-space:nowrap}.marco div>span{display:inline-flex;align-items:center;gap:6px}
+.panel{background:var(--paper2);border-radius:14px;padding:16px 18px;margin-top:14px;font-size:15px}
+.panel .n{font-size:clamp(26px,5vw,34px);font-weight:800;color:var(--loss)}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 12px}
+.col{border:1px solid var(--line);border-radius:14px;padding:18px}
+.col.win{border:2px solid var(--green)}
+.col .t{font-size:13.5px;font-weight:700;color:var(--ink2)}
+.col .big{font-size:clamp(24px,4vw,32px);font-weight:800;margin:4px 0}
+.col .opt{font-size:13px;line-height:1.5}
+.eco{border-radius:14px;padding:20px;text-align:center;background:color-mix(in srgb,var(--green) 10%,transparent)}
+.eco .n{font-size:clamp(32px,6vw,46px);font-weight:800;color:var(--green);line-height:1.1}
+.list{margin:16px 0 0;padding-left:20px;color:var(--ink2);font-size:15px}.list li{margin-bottom:6px}
+.inl{display:flex;gap:10px;flex-wrap:wrap}.inl input{flex:1 1 220px}.inl .btn{flex:0 0 auto;width:auto;min-height:50px}
+
+/* fale com especialista */
+.final{background:var(--navy);color:#fff;border:0}
+.final>h2{color:#fff}.final .kick{color:#bcd6ea}
+.final .chip{background:#ffffff12;border-color:#ffffff30;color:#e6eef6}
+.final .chip.sel{background:#fff;border-color:#fff;color:var(--navy)}
+.final .cta small{color:#bcd6ea}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 0}
+.steps div{border:1px solid #ffffff26;border-radius:14px;padding:14px 16px;font-size:14px;color:#dbe7f2}
+.steps b{display:block;color:#fff;font-size:15px;margin-bottom:2px}
+
+.tools{display:flex;justify-content:center;margin:26px 0 6px}
+.tools .btn{max-width:360px}
+.foot{font-size:12.5px;color:var(--muted);margin-top:18px;text-align:center;line-height:1.6}
+
+.fab{position:fixed;right:18px;bottom:18px;z-index:20;display:none;width:auto;min-height:52px;padding:0 22px;box-shadow:0 12px 28px #0b162640}
+
+/* modal de confirmação */
+.ov{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;background:#06121fb3;backdrop-filter:blur(3px)}
+.ov.on{display:flex}
+.dlg{width:min(460px,100%);background:var(--paper);color:var(--ink);border-radius:22px;padding:30px 28px 26px;box-shadow:0 24px 60px #0007;text-align:center;position:relative}
+.dlg h3{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.15;margin:8px 0 10px}
+.dlg p{margin:0 0 14px;color:var(--ink2);font-size:15.5px}
+.dlg .grid{grid-template-columns:1fr;text-align:left;margin:16px 0 4px}
+.dlg .x{position:absolute;right:12px;top:12px;width:40px;height:40px;border:0;border-radius:50%;background:var(--paper2);color:var(--ink2);font-size:20px;cursor:pointer}
+.badge{width:64px;height:64px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);font-size:30px;font-weight:800}
+.spin{width:44px;height:44px;margin:10px auto 6px;border:3px solid var(--line);border-top-color:var(--cyan);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+[data-v]{display:none}.dlg[data-view=dados] [data-v=dados],.dlg[data-view=enviando] [data-v=enviando],.dlg[data-view=ok] [data-v=ok],.dlg[data-view=erro] [data-v=erro]{display:block}
+
+@media(max-width:640px){
+ .grid,.vs,.steps{grid-template-columns:1fr}
+ .kpi,.kpi.w3{grid-column:span 3}
+ .kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .ages{grid-template-columns:1fr}
+ .duo{grid-template-columns:1fr}.duo .arrow{display:none}
+ .hero .big{font-size:clamp(36px,11vw,48px)}
+ .fab{left:14px;right:14px;bottom:14px;width:auto}
+}
+@media(max-width:420px){.kpi .v{font-size:15.5px;letter-spacing:-.02em}.kpi{padding:13px 12px}.kpis>.kpi:nth-child(5){grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{
+ body{background:#fff}.cover{padding:28px;background:var(--navy)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .wrap{margin-top:0}#form,.fab,.cta,.tools,.final,.ov,#mode{display:none!important}
+ #res{display:block!important}.sec .body{display:block!important}.sheet,.sec,.hero,.calm{box-shadow:none;break-inside:avoid}
+ .hero,.xray div{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand"><b>Alavanca Patrimonial</b><span class="x">×</span><b>Racon Consórcio Prado</b><span>Estratégia patrimonial</span></div>
-  <h1>Descubra quanto do seu financiamento virou patrimônio — e quanto virou juros</h1>
-  <p>Preencha os dados do contrato e veja, na hora, o raio-X do que você já pagou, do que ainda falta e de quanto economizaria no consórcio.</p>
+<header class="cover">
+  <svg class="arcs" viewBox="0 0 600 600" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.2"><circle cx="300" cy="300" r="120"/><circle cx="300" cy="300" r="170"/><circle cx="300" cy="300" r="220"/><circle cx="300" cy="300" r="270"/></g><path d="M80 300a220 220 0 0 1 440 0" fill="none" stroke="#00B3E7" stroke-width="3"/></svg>
+  <div class="in">
+    <div class="brand"><b>Alavanca Patrimonial</b><i></i><b>Racon Consórcio Prado</b></div>
+    <h1>Quanto do seu imóvel <em>já é seu?</em></h1>
+    <p class="lede">O raio-X do seu financiamento em dois minutos: o que já virou patrimônio, o que ficou com o banco em juros e o caminho para sair deles.</p>
+  </div>
 </header>
 
 <main class="wrap">
-<div class="mode" id="modeBox">Modo consultor ativo: a captação de dados do cliente está oculta e nada é enviado.</div>
+<div class="mode" id="mode">Modo consultor: os dados de contato do cliente ficam ocultos e nada é enviado ao simular.</div>
 
 <form id="form" novalidate>
-  <section class="card">
-    <h2>Dados do financiamento</h2>
+  <section class="sheet">
+    <h2>Seu financiamento</h2>
+    <p class="kick">Os números estão no boleto ou no app do banco.</p>
     <div class="grid">
-      <div><label for="pv">Valor contratado (R$)</label><input class="money" id="pv" inputmode="decimal" placeholder="300.000,00"></div>
-      <div><label for="pmt">Valor da parcela atual (R$)</label><input class="money" id="pmt" inputmode="decimal" placeholder="3.100,00"></div>
+      <div><label for="pv">Valor financiado (R$)</label><input class="money num" id="pv" inputmode="decimal" placeholder="300.000,00"></div>
+      <div><label for="pmt">Parcela atual (R$)</label><input class="money num" id="pmt" inputmode="decimal" placeholder="3.100,00"></div>
       <div><label for="prazo">Prazo contratado</label>
-        <div class="row"><input id="prazo" type="number" min="1" step="1" placeholder="360" style="flex:2">
-        <select id="unid" style="flex:1" aria-label="Unidade do prazo"><option value="m">meses</option><option value="a">anos</option></select></div></div>
-      <div><label for="k">Qual parcela está pagando?</label><input id="k" type="number" min="1" step="1" placeholder="24"></div>
+        <div class="row"><input id="prazo" type="number" min="1" step="1" placeholder="360"><select id="unid" aria-label="Unidade do prazo"><option value="m">meses</option><option value="a">anos</option></select></div></div>
+      <div><label for="k">Parcela que está pagando agora</label><input id="k" type="number" min="1" step="1" placeholder="24"></div>
+      <div class="full"><label>Sistema de amortização</label>
+        <div class="seg" id="sis"><button type="button" class="chip" data-s="PRICE" aria-pressed="true">Price</button><button type="button" class="chip" data-s="SAC" aria-pressed="false">SAC</button></div>
+        <p class="note">Parcela igual todo mês é Price. Parcela que cai um pouco a cada mês é SAC.</p></div>
     </div>
-    <div style="margin-top:14px"><label>Sistema de amortização</label>
-      <div class="chips seg" id="sis"><button type="button" class="chip" data-v="PRICE" aria-pressed="true">Price</button><button type="button" class="chip" data-v="SAC" aria-pressed="false">SAC</button></div>
-      <p class="note">Não sabe? Se a parcela é igual todo mês, é Price. Se cai um pouco todo mês, é SAC.</p></div>
-  </section>
 
-  <section class="card">
-    <h2>Opcionais <span class="opt">deixam a análise mais real</span></h2>
-    <div class="grid">
-      <div><label for="nasc">Data de nascimento <span class="opt">mostra a idade ao quitar</span></label><input id="nasc" type="date"></div>
-      <div><label for="renda">Renda mensal (R$)</label><input class="money" id="renda" inputmode="decimal" placeholder="8.000,00"></div>
-      <div><label for="entrada">Entrada paga (R$)</label><input class="money" id="entrada" inputmode="decimal" placeholder="60.000,00"></div>
-      <div><label for="banco">Banco do financiamento</label><select id="banco"><option value="">—</option><option>Caixa</option><option>Banco do Brasil</option><option>Bradesco</option><option>Itaú</option><option>Santander</option><option>Inter</option><option>Outro</option></select></div>
-      <div><label for="seguro">Contratou seguro?</label><select id="seguro"><option value="">—</option><option>Sim</option><option>Não</option></select></div>
-      <div><label for="objetivo">Seu objetivo</label><select id="objetivo"><option value="">—</option><option>Quitar mais rápido</option><option>Trocar de imóvel</option><option>Investir / alavancar</option><option>Sair dos juros</option><option>Renda com aluguel</option></select></div>
-    </div>
-    <div style="margin-top:14px"><label>Produtos que o banco te fez contratar</label>
-      <div class="chips" id="prods"><button type="button" class="chip" data-v="Cartão" aria-pressed="false">Cartão</button><button type="button" class="chip" data-v="Consórcio" aria-pressed="false">Consórcio</button><button type="button" class="chip" data-v="Seguro" aria-pressed="false">Seguro</button><button type="button" class="chip" data-v="Investimento" aria-pressed="false">Investimento</button><button type="button" class="chip" data-v="Previdência" aria-pressed="false">Previdência</button></div></div>
-  </section>
-
-  <section class="card" id="cardCon">
-    <h2>Consórcio para comparar <span class="opt">já sugerido com as condições Racon</span></h2>
-    <div class="sug" id="sug">Digite o valor contratado acima e montamos a sugestão de consórcio compatível com o que você financiou.</div>
-    <details class="adj" id="adj">
-      <summary>Ajustar o consórcio <span class="opt">opcional — só se você já tiver outra proposta</span></summary>
-      <div class="grid" style="margin-top:12px">
-        <div><label for="cred">Carta de crédito (R$)</label><input class="money" id="cred" inputmode="decimal"></div>
+    <div class="divider"></div>
+    <details class="foldout">
+      <summary>Detalhes opcionais <span class="opt">deixam o raio-X mais preciso</span></summary>
+      <div class="grid">
+        <div><label for="nasc">Data de nascimento</label><input id="nasc" type="date"></div>
+        <div><label for="renda">Renda mensal (R$)</label><input class="money num" id="renda" inputmode="decimal" placeholder="8.000,00"></div>
+        <div><label for="entrada">Entrada paga (R$)</label><input class="money num" id="entrada" inputmode="decimal" placeholder="60.000,00"></div>
+        <div><label for="banco">Banco</label><select id="banco"><option value="">Selecione</option><option>Caixa</option><option>Banco do Brasil</option><option>Bradesco</option><option>Itaú</option><option>Santander</option><option>Inter</option><option>Outro</option></select></div>
+        <div><label for="seguro">Contratou seguro?</label><select id="seguro"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+        <div><label for="objetivo">Seu objetivo</label><select id="objetivo"><option value="">Selecione</option><option>Quitar mais rápido</option><option>Trocar de imóvel</option><option>Investir / alavancar</option><option>Sair dos juros</option><option>Renda com aluguel</option></select></div>
+        <div class="full"><label>Produtos que o banco te fez contratar</label>
+          <div class="chips" id="prods"><button type="button" class="chip" data-p="Cartão" aria-pressed="false">Cartão</button><button type="button" class="chip" data-p="Consórcio" aria-pressed="false">Consórcio</button><button type="button" class="chip" data-p="Seguro" aria-pressed="false">Seguro</button><button type="button" class="chip" data-p="Investimento" aria-pressed="false">Investimento</button><button type="button" class="chip" data-p="Previdência" aria-pressed="false">Previdência</button></div></div>
+      </div>
+    </details>
+    <details class="foldout">
+      <summary>Consórcio para comparar <span class="opt">já sugerido com as condições Racon</span></summary>
+      <div class="panel" id="sug" style="margin-top:12px"></div>
+      <div class="grid">
+        <div><label for="cred">Carta de crédito (R$)</label><input class="money num" id="cred" inputmode="decimal"></div>
         <div><label for="prazoc">Prazo (meses)</label><input id="prazoc" type="number" step="1" min="12" max="240"></div>
         <div><label for="txadm">Taxa de administração total (%)</label><input id="txadm" type="number" step="0.1" min="0"></div>
-        <div><label for="pre">Parcela até a contemplação (% do crédito ao mês)</label><input id="pre" type="number" step="0.0001" min="0.05"></div>
-        <div><label for="incc">Correção anual do consórcio (% a.a., INCC)</label><input id="incc" type="number" step="0.1" min="0"></div>
+        <div><label for="pre">Parcela até a contemplação (% do crédito/mês)</label><input id="pre" type="number" step="0.0001" min="0.05"></div>
+        <div><label for="incc">Correção anual (INCC, % a.a.)</label><input id="incc" type="number" step="0.1" min="0"></div>
+        <div style="align-self:end"><button type="button" class="btn ghost" id="btnSug" style="min-height:50px">Voltar à sugestão Racon</button></div>
       </div>
-      <button type="button" class="btn sec" id="btnSug" style="margin-top:12px">Voltar à sugestão Racon</button>
     </details>
   </section>
 
-  <section class="card" id="cardLead">
-    <h2>Seus dados</h2>
+  <section class="sheet" id="cardLead">
+    <h2>Para quem é o raio-X?</h2>
+    <p class="kick">Usamos só para a sua consultoria. Nada é compartilhado com terceiros (LGPD).</p>
     <div class="grid">
       <div><label for="nome">Nome</label><input id="nome" autocomplete="name" placeholder="Seu nome"></div>
-      <div><label for="tel">Telefone / WhatsApp</label><input id="tel" type="tel" autocomplete="tel" placeholder="(31) 99999-9999"></div>
-      <div style="grid-column:1/-1"><label for="end">Cidade / bairro do imóvel</label><input id="end" placeholder="Prado, Belo Horizonte"></div>
+      <div><label for="tel">WhatsApp</label><input id="tel" type="tel" autocomplete="tel" placeholder="(31) 99999-9999"></div>
+      <div class="full"><label for="end">Cidade / bairro do imóvel <span class="opt">opcional</span></label><input id="end" placeholder="Prado, Belo Horizonte"></div>
     </div>
-    <p class="note">Seus dados são usados apenas para a sua consultoria e não são compartilhados com terceiros (LGPD).</p>
   </section>
 
-  <button class="btn" type="submit">Ver meu raio-X</button>
+  <button class="btn" type="submit">Gerar meu raio-X</button>
   <div class="erro" id="erro" role="alert"></div>
 </form>
 
 <div id="res" aria-live="polite">
-  <div class="erro" id="alerta" style="margin:20px 0 16px"></div>
+  <div class="alert" id="alerta"></div>
 
   <section class="hero" id="hero">
-    <div class="l">Você já pagou de juros até hoje</div>
-    <div class="big" id="hJuros">—</div>
+    <div class="l">Juros pagos ao banco até hoje</div>
+    <div class="big num" id="hJuros">—</div>
     <div class="s" id="hSub"></div>
     <div class="xray" id="xray"><div class="a" style="width:0"></div><div class="j" style="width:0"></div></div>
-    <div class="legend"><span><i style="background:#33c08a"></i>Virou patrimônio</span><span><i style="background:#ff6a5f"></i>Foi embora em juros</span></div>
+    <div class="legend"><span><i style="background:#3cc48f"></i>Virou patrimônio<b id="lgA"></b></span><span><i style="background:#ff7a6f"></i>Ficou com o banco<b id="lgJ"></b></span></div>
   </section>
 
-  <section class="card">
-    <h2 id="rTit">O que você já pagou até hoje</h2>
+  <section class="sheet">
+    <h2 id="rTit">O que você já pagou</h2>
+    <p class="kick" id="taxa"></p>
     <div class="kpis">
-      <div class="kpi"><div class="l">Total pago</div><div class="v c" id="kPago">—</div></div>
-      <div class="kpi"><div class="l">Virou patrimônio</div><div class="v g" id="kAmo">—</div></div>
-      <div class="kpi"><div class="l">Foi em juros</div><div class="v r" id="kJur">—</div></div>
-      <div class="kpi"><div class="l">Você ainda <span class="deve">DEVE</span></div><div class="v" id="kSaldo">—</div></div>
-      <div class="kpi"><div class="l">Ainda faltam</div><div class="v" id="kFalta">—</div></div>
+      <div class="kpi w3"><div class="l">Total pago</div><div class="v num" id="kPago">—</div></div>
+      <div class="kpi w3"><div class="l">Virou patrimônio</div><div class="v g num" id="kAmo">—</div></div>
+      <div class="kpi"><div class="l">Foi em juros</div><div class="v r num" id="kJur">—</div></div>
+      <div class="kpi"><div class="l">Você ainda <span class="deve">DEVE</span></div><div class="v num" id="kSaldo">—</div></div>
+      <div class="kpi"><div class="l">Ainda faltam</div><div class="v num" id="kFalta">—</div></div>
     </div>
     <div class="ages" id="ages" hidden>
-      <div><span class="opt">Sua idade hoje</span><b id="aHoje">—</b></div>
-      <div><span class="opt">Quita o financiamento aos</span><b id="aFin" style="color:var(--red)">—</b></div>
-      <div><span class="opt">Terminaria o consórcio aos</span><b id="aCon" style="color:var(--green)">—</b></div>
+      <div><span>Sua idade hoje</span><b id="aHoje">—</b></div>
+      <div><span>Quita o financiamento aos</span><b id="aFin" style="color:var(--loss)">—</b></div>
+      <div><span>Terminaria o consórcio aos</span><b id="aCon" style="color:var(--green)">—</b></div>
     </div>
-    <p class="taxa" id="taxa"></p>
   </section>
 
-  <section class="calma" id="calma">
+  <section class="calm" id="calma">
     <h2>Calma. Você não precisa carregar essa dívida até o fim.</h2>
     <p>Se você já está em um financiamento, sabemos que talvez ele tenha sido o único caminho que você teve acesso. Mas não é preciso aceitar essa dívida até o fim: podemos planejar a substituição dela por um consórcio muito mais atrativo, sem juros e com a parcela bem mais baixa.</p>
-    <div class="num" id="calmaNum" hidden>
-      <div><span class="opt">Sua parcela no financiamento</span><b id="cmFin" style="color:var(--red)">—</b></div>
-      <div><span class="opt">Consórcio do mesmo crédito, até a contemplação</span><b id="cmCon" style="color:var(--green)">—</b></div>
+    <div class="duo" id="calmaNum" hidden>
+      <div><span>Sua parcela hoje</span><b class="num" id="cmFin" style="color:var(--loss)">—</b></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div><span>Consórcio do mesmo crédito, até a contemplação</span><b class="num" id="cmCon" style="color:var(--green)">—</b></div>
     </div>
-    <p class="opt" style="font-size:13px">Com a carta contemplada, o crédito do consórcio pode quitar o saldo do financiamento. A contemplação acontece por sorteio ou lance e não tem data garantida: o especialista monta a estratégia com os seus números.</p>
-    <button type="button" class="btn js-esp" data-ctx="Gatilho substituição">Quero planejar a substituição da minha dívida</button>
+    <p class="fine">Com a carta contemplada, o crédito do consórcio pode quitar o saldo do financiamento. A contemplação acontece por sorteio ou lance e não tem data garantida: o especialista monta a estratégia com os seus números.</p>
+    <div class="cta"><button type="button" class="btn js-esp" data-ctx="Gatilho substituição">Quero planejar a substituição da dívida</button><small>Gratuito e sem compromisso</small></div>
   </section>
 
-  <details class="card" open>
-    <summary><h2>E se você continuar no financiamento?</h2></summary>
-    <div class="body"><p class="opt">Mantendo o contrato como está, veja cada marco a partir de hoje.</p><div class="marcos" id="marcos"></div></div>
+  <details class="sec" open>
+    <summary><h2>Financiamento × consórcio</h2></summary>
+    <div class="body">
+      <p>Mesma carta de <b class="num" id="cEq">—</b>, compatível com o que você financiou. No consórcio não há juros: o custo é a taxa de administração, já incluída, e as parcelas são corrigidas pelo INCC. O financiamento aparece sem a correção da TR, então a comparação é conservadora.</p>
+      <div class="vs">
+        <div class="col"><div class="t">Financiamento (banco)</div><div class="big num" id="cFin">—</div><div class="opt" id="cFin2"></div></div>
+        <div class="col win"><div class="t">Consórcio Racon</div><div class="big num" id="cCon">—</div><div class="opt" id="cCon2"></div></div>
+      </div>
+      <div class="eco"><div class="opt">Diferença a seu favor</div><div class="n num" id="cEco">—</div><div class="opt" id="cEco2"></div></div>
+      <ul class="list">
+        <li><b>Sem juros:</b> o custo é a taxa de administração, definida no contrato.</li>
+        <li><b>Parcela reduzida até a contemplação:</b> mais crédito com menos desembolso.</li>
+        <li><b>Transparência:</b> a liberação do crédito depende de contemplação por sorteio ou lance, e ninguém pode garantir a data.</li>
+      </ul>
+      <div class="cta"><button type="button" class="btn js-esp" data-ctx="Comparativo">Quero essa economia</button></div>
+    </div>
   </details>
 
-  <details class="card">
+  <details class="sec" open>
+    <summary><h2>E se você continuar no financiamento?</h2></summary>
+    <div class="body"><p>Mantendo o contrato como está, veja cada marco a partir de hoje.</p><div class="marcos" id="marcos"></div></div>
+  </details>
+
+  <details class="sec">
     <summary><h2>A dura verdade, ano a ano</h2></summary>
     <div class="body">
       <p id="vParc"></p>
       <p id="vSis"></p>
       <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Juros e amortização por ano"></svg></div>
-      <div class="legend" style="color:var(--muted);margin-bottom:12px"><span><i style="background:var(--red)"></i>Juros</span><span><i style="background:var(--green)"></i>Amortização (patrimônio)</span></div>
+      <div class="legend dk"><span><i style="background:var(--loss)"></i>Juros</span><span><i style="background:var(--green)"></i>Amortização (patrimônio)</span></div>
       <p id="vProx"></p>
-      <div class="box"><span class="opt">Juros que ainda faltam pagar até o fim do contrato</span><div style="font-size:clamp(26px,5vw,34px);font-weight:800;color:var(--red)" id="vFut">—</div></div>
-      <p id="vTot" style="margin-top:12px"></p>
+      <div class="panel"><span class="opt">Juros que ainda faltam pagar até o fim do contrato</span><div class="n num" id="vFut">—</div></div>
+      <p id="vTot" style="margin-top:14px"></p>
       <p id="vVidaT"></p>
       <div class="kpis" id="vida"></div>
     </div>
   </details>
 
-  <details class="card" open>
-    <summary><h2>Financiamento × consórcio, com o mesmo crédito</h2></summary>
-    <div class="body">
-      <p class="opt">Carta de <b id="cEq">—</b>, compatível com o que você financiou. No consórcio não há juros: há taxa de administração, já incluída abaixo, e as parcelas são corrigidas pelo INCC. O financiamento aparece sem a correção da TR, então a comparação é conservadora.</p>
-      <div class="vs">
-        <div class="col"><div class="t">Financiamento (banco)</div><div class="big" id="cFin">—</div><div class="opt" id="cFin2"></div></div>
-        <div class="col win"><div class="t">Consórcio</div><div class="big" id="cCon">—</div><div class="opt" id="cCon2"></div></div>
-      </div>
-      <div class="eco"><div class="opt">Diferença a seu favor</div><div class="n" id="cEco">—</div><div class="opt" id="cEco2"></div></div>
-      <ul class="list">
-        <li><b>Sem juros:</b> o custo é a taxa de administração, definida no contrato.</li>
-        <li><b>Parcela reduzida até a contemplação:</b> mais crédito com menos desembolso.</li>
-        <li><b>Entrada em grupo em andamento:</b> prazo que se encaixa no seu momento.</li>
-        <li><b>Atenção:</b> a liberação do crédito depende de contemplação por sorteio ou lance, e as parcelas são corrigidas por índice. Ninguém pode garantir a data da contemplação.</li>
-      </ul>
-      <button type="button" class="btn js-esp" data-ctx="Comparativo">Quero sair dos juros — falar com o especialista</button>
-    </div>
-  </details>
-
-  <details class="card" open>
+  <details class="sec">
     <summary><h2>Quanto crédito cabe no seu bolso?</h2></summary>
     <div class="body">
-      <p>Digite quanto pode pagar por mês e veja o crédito aproximado que essa parcela alcança no consórcio, com parcela reduzida até a contemplação.</p>
-      <div class="row" style="flex-wrap:wrap"><input class="money" id="rev" inputmode="decimal" placeholder="Ex: 2.600,00" style="flex:2;min-width:180px" aria-label="Parcela mensal desejada"><button type="button" class="btn sec" id="btnRev" style="flex:1;margin:0;min-width:140px">Calcular</button></div>
-      <div class="box" id="revOut" hidden></div>
-      <p class="note">Simulação, não é oferta nem garantia de contemplação. Valor da parcela após a contemplação depende do grupo, do lance e da modalidade: o especialista monta com os seus números.</p>
+      <p>Digite quanto pode pagar por mês e veja o crédito aproximado que essa parcela alcança no consórcio Racon, com parcela reduzida até a contemplação.</p>
+      <div class="inl"><input class="money num" id="rev" inputmode="decimal" placeholder="Ex: 2.600,00" aria-label="Parcela mensal desejada"><button type="button" class="btn ghost" id="btnRev">Calcular</button></div>
+      <div class="panel" id="revOut" hidden></div>
+      <p class="note">Simulação, não é oferta nem garantia de contemplação.</p>
     </div>
   </details>
 
-  <details class="card" open>
-    <summary><h2>Seu contrato × o mesmo crédito contratado hoje</h2></summary>
+  <details class="sec">
+    <summary><h2>Seu contrato × o mesmo crédito hoje</h2></summary>
     <div class="body">
-      <p class="opt" id="dComo"></p>
+      <p id="dComo"></p>
       <div class="vs">
-        <div class="col"><div class="t">Sua parcela (taxa do seu contrato)</div><div class="big" id="dInf">—</div><div class="opt" id="dInf2"></div></div>
-        <div class="col"><div class="t">Parcela se contratasse hoje</div><div class="big" id="dHoje">—</div><div class="opt" id="dHoje2"></div></div>
+        <div class="col"><div class="t">Sua parcela (taxa do seu contrato)</div><div class="big num" id="dInf">—</div><div class="opt" id="dInf2"></div></div>
+        <div class="col"><div class="t">Parcela se contratasse hoje</div><div class="big num" id="dHoje">—</div><div class="opt" id="dHoje2"></div></div>
       </div>
       <p id="dTxt"></p>
-      <div class="box" id="dTot"></div>
-      <div class="box" id="dMelhor" style="border:2px solid var(--green)"></div>
-      <button type="button" class="btn js-esp" data-ctx="Resumo">Enviar meu resumo para um especialista</button>
-      <button type="button" class="btn sec" id="btnCopy">Copiar resumo</button>
+      <div class="panel" id="dTot"></div>
+      <div class="panel" id="dMelhor" style="border:1.5px solid var(--green)"></div>
     </div>
   </details>
 
-  <section class="card" id="falar">
-    <h2>Fale com um especialista</h2>
-    <p style="margin:0 0 10px">Qual é o seu principal objetivo com o imóvel?</p>
-    <div class="ops" id="ops"></div>
-    <div class="grid" id="falarDados" style="margin-top:14px" hidden>
-      <div><label for="nome2">Nome</label><input id="nome2" autocomplete="name" placeholder="Seu nome"></div>
-      <div><label for="tel2">WhatsApp com DDD</label><input id="tel2" type="tel" autocomplete="tel" placeholder="(31) 99999-9999"></div>
+  <section class="sheet final" id="falar">
+    <h2>Converse com um especialista</h2>
+    <p class="kick">Qual é o seu principal objetivo com o imóvel? Assim a conversa já começa no ponto certo.</p>
+    <div class="chips" id="ops"></div>
+    <div class="steps">
+      <div><b>1. Você envia</b>Seu raio-X chega à nossa equipe.</div>
+      <div><b>2. A Jéssica te chama</b>No WhatsApp, em horário comercial.</div>
+      <div><b>3. Conversa com o especialista</b>Estratégia montada com os seus números.</div>
     </div>
     <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button type="button" class="btn js-esp" data-ctx="Falar com especialista">Quero falar com um especialista</button>
-    <div class="erro" id="falarErro" role="alert"></div>
-    <div class="ok" id="falarOk" role="status"></div>
-    <p class="note">Ao enviar, seu raio-X vai para a nossa equipe e a Jéssica, da Alavanca Patrimonial, te chama no WhatsApp para entender o seu momento e agendar a conversa com o especialista. Sem compromisso.</p>
+    <div class="cta"><button type="button" class="btn js-esp" data-ctx="Falar com especialista">Quero falar com um especialista</button><small>Gratuito e sem compromisso</small></div>
   </section>
 
-  <details class="card">
-    <summary><h2>De onde vêm as taxas usadas</h2></summary>
+  <details class="sec">
+    <summary><h2>De onde vêm as taxas</h2></summary>
     <div class="body">
       <p>A comparação “se contratasse hoje” usa a taxa mínima de mercado de <b id="fTaxa">15%</b> ao ano mais a TR (índice que corrige o saldo devedor todo mês), hoje em <b id="fTR">0,1616%</b> ao mês.</p>
       <ul class="list">
@@ -314,28 +390,56 @@ button.btn{font-family:Montserrat,sans-serif}
         <li>Itaú subiu a mínima de 11,99% para 12,95% ao ano + TR em 29/10/2026.</li>
         <li>TR do dia 1º de outubro de 2026: 0,1616% (Banco Central, série 7811).</li>
       </ul>
-      <p class="opt" style="margin-top:10px">Fontes: <a href="https://altarendablog.com.br/2026/10/27/bradesco-aumenta-juros-do-financiamento-imobiliario-taxa-para-lote-urbano-chega-a-185-ao-ano/" target="_blank" rel="noopener">Alta Renda Blog</a> · <a href="https://portas.com.br/noticias/bradesco-eleva-juro-minimo-da-casa-propria-a-15-ao-ano-mais-tr/" target="_blank" rel="noopener">Portas</a> · <a href="https://economicnewsbrasil.com.br/2026/10/29/juros-credito-imobiliario-bradesco-itau/" target="_blank" rel="noopener">Economic News Brasil</a> · <a href="https://valorfinal.com.br/tr-hoje" target="_blank" rel="noopener">TR (Banco Central)</a></p>
-      <p class="opt">Contratos já assinados mantêm a taxa original. Taxas mudam: confirme com o banco antes de decidir.</p>
+      <p class="note">Fontes: <a href="https://altarendablog.com.br/2026/10/27/bradesco-aumenta-juros-do-financiamento-imobiliario-taxa-para-lote-urbano-chega-a-185-ao-ano/" target="_blank" rel="noopener">Alta Renda Blog</a> · <a href="https://portas.com.br/noticias/bradesco-eleva-juro-minimo-da-casa-propria-a-15-ao-ano-mais-tr/" target="_blank" rel="noopener">Portas</a> · <a href="https://economicnewsbrasil.com.br/2026/10/29/juros-credito-imobiliario-bradesco-itau/" target="_blank" rel="noopener">Economic News Brasil</a> · <a href="https://valorfinal.com.br/tr-hoje" target="_blank" rel="noopener">TR (Banco Central)</a>. Contratos já assinados mantêm a taxa original.</p>
     </div>
   </details>
 
-  <div class="box"><b>Como confirmar estes números:</b> peça ao banco o saldo devedor atualizado e o demonstrativo de evolução do contrato. Esta é uma estimativa: não inclui seguros, tarifas nem a correção do saldo pela TR já ocorrida.</div>
-  <button type="button" class="btn sec" id="btnPrint">Imprimir / salvar em PDF</button>
-  <p class="foot">Estimativa informativa, não é documento oficial do banco nem proposta de crédito. Consórcio sujeito às regras do grupo e da administradora.<br>Alavanca Patrimonial · Racon Consórcio Prado · Nikollas Campos &amp; Rodrigo Valadão</p>
+  <div class="tools"><button type="button" class="btn ghost" id="btnPrint">Baixar meu raio-X em PDF</button></div>
+  <p class="foot">Estimativa informativa: não é documento oficial do banco nem proposta de crédito. Para confirmar, peça ao banco o saldo devedor atualizado e o demonstrativo do contrato. Não inclui seguros nem tarifas. Consórcio sujeito às regras do grupo e da administradora.<br>Alavanca Patrimonial · Racon Consórcio Prado · Nikollas Campos &amp; Rodrigo Valadão</p>
 </div>
 </main>
-<button type="button" class="fab js-esp" id="fab" data-ctx="Botão flutuante">Falar com especialista</button>
+
+<button type="button" class="btn fab js-esp" id="fab" data-ctx="Botão flutuante">Falar com um especialista</button>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="dlg" id="dlg" data-view="ok">
+    <button type="button" class="x" id="dlgX" aria-label="Fechar">×</button>
+    <div data-v="dados">
+      <h3 id="dlgT">Para onde a Jéssica te chama?</h3>
+      <p>Informe seu nome e WhatsApp. A Jéssica, da Alavanca Patrimonial, entra em contato para agendar a conversa com o especialista.</p>
+      <form id="dlgForm" novalidate>
+        <div class="grid">
+          <div><label for="mNome">Nome</label><input id="mNome" autocomplete="name" placeholder="Seu nome"></div>
+          <div><label for="mTel">WhatsApp com DDD</label><input id="mTel" type="tel" autocomplete="tel" placeholder="(31) 99999-9999"></div>
+        </div>
+        <div class="erro" id="mErro" role="alert"></div>
+        <button class="btn" type="submit" style="margin-top:14px">Enviar para o especialista</button>
+      </form>
+    </div>
+    <div data-v="enviando"><div class="spin"></div><p>Enviando o seu raio-X…</p></div>
+    <div data-v="ok">
+      <div class="badge">✓</div>
+      <h3>Tudo certo<span id="okNome"></span>!</h3>
+      <p>Recebemos o seu raio-X. A <b>Jéssica</b>, da equipe Alavanca Patrimonial, vai entrar em contato pelo WhatsApp <b id="okTel" class="num"></b> em horário comercial para entender o seu momento e agendar a conversa com o especialista.</p>
+      <button type="button" class="btn ghost" id="okFechar">Continuar vendo meu raio-X</button>
+    </div>
+    <div data-v="erro">
+      <h3>Não conseguimos enviar</h3>
+      <p>Verifique sua conexão e tente de novo. Nada foi registrado ainda.</p>
+      <button type="button" class="btn" id="errTentar">Tentar de novo</button>
+    </div>
+  </div>
+</div>
 
 <script>
 {
 /* ================= CONFIGURAÇÃO (edite aqui) ================= */
 const CFG={
-  whatsapp:"",            // ex.: "5531999999999". Vazio: o WhatsApp abre e o cliente escolhe o contato
   // Mesmo Web App do Simulador Patrimônio (projeto Apps Script "Simulador Patrimonio", container-bound
-  // à planilha "Captação Simulador patrimonio"). Cada clique em "falar com especialista" = 1 linha nova,
+  // à planilha "Captação Simulador patrimonio"). Cada solicitação ao especialista = 1 linha nova,
   // que entra no mesmo fluxo de acionamento da Jéssica (qualificar e agendar com o especialista).
   sheetsUrl:"https://script.google.com/macros/s/AKfycbw8Gl_5HXejq1AYWjUcvViZYVhPORCpIwjklJxoX1QaCtQylqNrAfJgqm0p_Utmeq4Y/exec",
-  origem:"raio-x-financiamento",
+  bloqueioHoras:12,       // mesmo WhatsApp não gera nova linha dentro desse intervalo
   taxaMercadoAA:15,       // % a.a. mínima de mercado para "se contratasse hoje"
   trMensal:0.1616,        // % a.m. (TR out/2026)
   // Condições Racon (as mesmas do simulador dashboard-evolucao-imoveis): parcela pré = 0,3382% do crédito/mês,
@@ -351,9 +455,11 @@ const f1=x=>(Math.round((isFinite(x)?x:0)*10)/10).toLocaleString('pt-BR');
 const pct=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
 const val=id=>$(id).value.trim();
 const num=id=>{const n=parseFloat(val(id).replace(/\./g,'').replace(',','.'));return isFinite(n)?n:NaN};
-const waLink=t=>'https://wa.me/'+CFG.whatsapp+'?text='+encodeURIComponent(t);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const consultor=new URLSearchParams(location.search).get('consultor')==='1'||location.hash==='#consultor';
-if(consultor){$('cardLead').hidden=true;$('modeBox').style.display='block'}
+if(consultor){$('cardLead').hidden=true;$('mode').style.display='block'}
+
+/* sugestão de consórcio Racon */
 let credManual=false;
 const brl0=v=>(+v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 function sugestao(reset){
@@ -361,10 +467,8 @@ function sugestao(reset){
   const pv=num('pv');if(!credManual)$('cred').value=pv>0?brl0(pv):'';
   const c=num('cred'),pre=parseFloat(val('pre'))||CFG.prePct,pc=parseInt(val('prazoc'))||CFG.prazoc,tx=parseFloat(val('txadm'));
   const mud=credManual||tx!==CFG.txadm||pc!==CFG.prazoc||pre!==CFG.prePct||parseFloat(val('incc'))!==CFG.incc;
-  $('sug').innerHTML=!(c>0)?'Digite o valor contratado acima e montamos a sugestão de consórcio compatível com o que você financiou.':
-    '<b>'+(mud?'Consórcio ajustado por você':'Sugestão Racon para o seu caso')+'</b> — carta de crédito '+(credManual?'informada':'igual ao valor que você financiou')+', sem juros:'+
-    '<div class="kv"><div><span class="opt">Carta de crédito</span><b>'+fmt(c)+'</b></div><div><span class="opt">Parcela até a contemplação</span><b>'+fmt(c*pre/100)+'/mês</b></div><div><span class="opt">Prazo</span><b>'+pc+' meses</b></div><div><span class="opt">Taxa de administração</span><b>'+pct(tx||0)+' no total</b></div></div>'+
-    '<p class="opt" style="margin:8px 0 0">Parcelas corrigidas pelo INCC ('+pct(parseFloat(val('incc'))||0)+' a.a. estimado). Já vem preenchido: só mude se tiver outra proposta.</p>';
+  $('sug').innerHTML=!(c>0)?'Digite o valor financiado e montamos a sugestão de consórcio compatível com o que você financiou.':
+    '<b>'+(mud?'Consórcio ajustado por você':'Sugestão Racon para o seu caso')+':</b> carta de <b class="num">'+fmt(c)+'</b>, parcela de <b class="num">'+fmt(c*pre/100)+'/mês</b> até a contemplação, '+pc+' meses, taxa de administração de '+pct(tx||0)+' no total e INCC estimado de '+pct(parseFloat(val('incc'))||0)+' a.a. Sem juros. Só mude se tiver outra proposta.';
 }
 sugestao(true);
 $('pv').addEventListener('input',()=>sugestao());
@@ -374,17 +478,16 @@ $('btnSug').addEventListener('click',()=>sugestao(true));
 $('fTaxa').textContent=pct(CFG.taxaMercadoAA);$('fTR').textContent=CFG.trMensal.toLocaleString('pt-BR',{maximumFractionDigits:4})+'%';
 
 let sistema='PRICE';const prods=new Set();
-document.querySelectorAll('#sis .chip').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('#sis .chip').forEach(x=>x.setAttribute('aria-pressed','false'));c.setAttribute('aria-pressed','true');sistema=c.dataset.v}));
-document.querySelectorAll('#prods .chip').forEach(c=>c.addEventListener('click',()=>{const on=c.getAttribute('aria-pressed')!=='true';c.setAttribute('aria-pressed',on);on?prods.add(c.dataset.v):prods.delete(c.dataset.v)}));
+document.querySelectorAll('#sis .chip').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('#sis .chip').forEach(x=>x.setAttribute('aria-pressed','false'));c.setAttribute('aria-pressed','true');sistema=c.dataset.s}));
+document.querySelectorAll('#prods .chip').forEach(c=>c.addEventListener('click',()=>{const on=c.getAttribute('aria-pressed')!=='true';c.setAttribute('aria-pressed',on);on?prods.add(c.dataset.p):prods.delete(c.dataset.p)}));
 document.querySelectorAll('.money').forEach(el=>el.addEventListener('input',e=>{const p=e.target.value.replace(/[^\d,]/g,'').split(',');let i=p[0].replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.');e.target.value=i+(p.length>1?','+p.slice(1).join('').slice(0,2):'')}));
 const maskTel=e=>{const d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length>6?'('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7):d.length>2?'('+d.slice(0,2)+') '+d.slice(2):d};
-$('tel').addEventListener('input',maskTel);$('tel2').addEventListener('input',maskTel);
-const leadId='rx-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
-let lead=null,objetivoSel='',enviadoEsp=false,enviando=false;
+$('tel').addEventListener('input',maskTel);$('mTel').addEventListener('input',maskTel);
+let lead=null,objetivoSel='';
 
 /* lembra o que foi digitado neste navegador */
 const SAVE=['pv','pmt','prazo','unid','k','nasc','renda','entrada','banco','seguro','objetivo','nome','tel','end'];
-try{const s=JSON.parse(localStorage.getItem('raiox')||'{}');SAVE.forEach(id=>{if(s[id])$(id).value=s[id]});if(s.sis)document.querySelector('#sis [data-v='+s.sis+']').click()}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('raiox')||'{}');SAVE.forEach(id=>{if(s[id])$(id).value=s[id]});if(s.sis)document.querySelector('#sis [data-s='+s.sis+']').click()}catch(e){}
 sugestao();
 const salvar=()=>{try{const s={sis:sistema};SAVE.forEach(id=>s[id]=$(id).value);localStorage.setItem('raiox',JSON.stringify(s))}catch(e){}};
 
@@ -408,7 +511,7 @@ function calcular(PV,PMT,n,k,i){
   }
   r.amortHoje=PV-r.saldo_k;r.jurosAno=jA;r.amortAno=aA;return r;
 }
-function consorcio(PV,tx,fr,pc,incc){ // total pago no consórcio com o mesmo crédito, com correção anual opcional
+function consorcio(PV,tx,fr,pc,incc){ // total pago no consórcio com o mesmo crédito, com correção anual
   const base=PV*(1+(tx+fr)/100)/pc;let tot=0;for(let m=1;m<=pc;m++)tot+=base*Math.pow(1+incc/100,Math.floor((m-1)/12));return{tot,parc:base};
 }
 function creditoPorParcela(p,pre){
@@ -417,45 +520,45 @@ function creditoPorParcela(p,pre){
 }
 
 /* ================= TELA ================= */
-function animar(el,alvo){const t0=performance.now();const reduz=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  if(reduz){el.textContent=fmt(alvo);return}
+function animar(el,alvo){const t0=performance.now();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=fmt(alvo);return}
   const st=t=>{const p=Math.min((t-t0)/900,1);el.textContent=fmt(alvo*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st);setTimeout(()=>el.textContent=fmt(alvo),1000)}
 let chartData=null;
 function desenhar(){const s=$('chart');if(!chartData)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
-  const {j,a}=chartData,N=j.length,bw=W/N;let max=0;for(let y=0;y<N;y++)max=Math.max(max,j[y]+Math.max(a[y],0));max=max||1;const h=H-22;let out='';
-  for(let y=0;y<N;y++){const x=y*bw+bw*.15,w=Math.max(bw*.7,1),hj=j[y]/max*h,ha=Math.max(a[y],0)/max*h;
-    out+=`<rect x="${x.toFixed(1)}" y="${(h-hj).toFixed(1)}" width="${w.toFixed(1)}" height="${hj.toFixed(1)}" fill="var(--red)"/><rect x="${x.toFixed(1)}" y="${(h-hj-ha).toFixed(1)}" width="${w.toFixed(1)}" height="${ha.toFixed(1)}" fill="var(--green)"/>`}
-  out+=`<text x="0" y="${H-4}" fill="var(--muted)" font-size="12">ano 1</text><text x="${W}" y="${H-4}" text-anchor="end" fill="var(--muted)" font-size="12">ano ${N}</text>`;s.innerHTML=out}
+  const {j,a}=chartData,N=j.length,bw=W/N;let max=0;for(let y=0;y<N;y++)max=Math.max(max,j[y]+Math.max(a[y],0));max=max||1;const h=H-24;let out='';
+  for(let y=0;y<N;y++){const x=y*bw+bw*.18,w=Math.max(bw*.64,1),hj=j[y]/max*h,ha=Math.max(a[y],0)/max*h;
+    out+=`<rect x="${x.toFixed(1)}" y="${(h-hj).toFixed(1)}" width="${w.toFixed(1)}" height="${hj.toFixed(1)}" rx="1.5" fill="var(--loss)"/><rect x="${x.toFixed(1)}" y="${(h-hj-ha).toFixed(1)}" width="${w.toFixed(1)}" height="${ha.toFixed(1)}" rx="1.5" fill="var(--green)"/>`}
+  out+=`<line x1="0" x2="${W}" y1="${h+.5}" y2="${h+.5}" stroke="var(--line)"/><text x="0" y="${H-4}" fill="var(--muted)" font-size="12" font-family="Montserrat">ano 1</text><text x="${W}" y="${H-4}" text-anchor="end" fill="var(--muted)" font-size="12" font-family="Montserrat">ano ${N}</text>`;s.innerHTML=out}
 const ro=new ResizeObserver(desenhar);ro.observe($('fig'));
-function err(m){$('erro').textContent=m;$('erro').style.display='block';return false}
+function err(m){$('erro').textContent=m;$('erro').style.display='block';$('erro').scrollIntoView({block:'center'});return false}
 let resumoTxt='';
 
 $('form').addEventListener('submit',e=>{
   e.preventDefault();$('erro').style.display='none';
   const PV=num('pv'),PMT=num('pmt');let n=parseInt(val('prazo'));if($('unid').value==='a')n*=12;const k=parseInt(val('k'));
-  if(!(PV>0&&PMT>0&&n>0&&k>0))return err('Confira os valores: valor contratado, parcela, prazo e parcela atual precisam ser maiores que zero.');
+  if(!(PV>0&&PMT>0&&n>0&&k>0))return err('Confira os valores: valor financiado, parcela, prazo e parcela atual precisam ser maiores que zero.');
   if(k>n)return err('A parcela atual ('+k+') não pode ser maior que o prazo ('+n+' meses).');
-  if(sistema==='PRICE'&&PMT*n<=PV)return err('Com a parcela de '+fmt(PMT)+' em '+n+' meses o total seria '+fmt(PMT*n)+', menos que o valor contratado de '+fmt(PV)+'. Confira se o valor foi digitado certo (ex.: 300.000 e não 3.000.000).');
-  if(!consultor){const t=val('tel').replace(/\D/g,'');if(!val('nome')||t.length<10)return err('Preencha seu nome e um WhatsApp com DDD para ver a análise.')}
+  if(sistema==='PRICE'&&PMT*n<=PV)return err('Com a parcela de '+fmt(PMT)+' em '+n+' meses o total seria '+fmt(PMT*n)+', menos que o valor financiado de '+fmt(PV)+'. Confira se o valor foi digitado certo (ex.: 300.000 e não 3.000.000).');
+  if(!consultor){const t=val('tel').replace(/\D/g,'');if(!val('nome')||t.length<10)return err('Preencha seu nome e um WhatsApp com DDD para gerar o raio-X.')}
   const iEst=estimarTaxa(PV,PMT,n,k);
-  if(iEst===null)return err('Não consegui estimar a taxa com esses valores. Confira valor contratado, parcela, prazo e o sistema (Price ou SAC).');
+  if(iEst===null)return err('Não consegui estimar a taxa com esses valores. Confira valor financiado, parcela, prazo e o sistema (Price ou SAC).');
   const iMerc=(1+Math.pow(1+CFG.taxaMercadoAA/100,1/12)-1)*(1+CFG.trMensal/100)-1;
   const aa=i=>(Math.pow(1+i,12)-1)*100;
   const r=calcular(PV,PMT,n,k,iEst);
-  const falta=n-k,faltaA=falta/12,pAmo=r.pago>0?r.amortHoje/r.pago*100:0,pJur=100-pAmo;
+  const faltaA=(n-k)/12,pAmo=r.pago>0?r.amortHoje/r.pago*100:0,pJur=100-pAmo;
   salvar();
 
-  // alerta de dado suspeito (taxa implícita muito baixa costuma ser erro de digitação ou programa subsidiado)
   const al=$('alerta');if(aa(iEst)<4){al.style.display='block';al.innerHTML='<b>Confira a parcela:</b> ela implica juros de só '+pct(aa(iEst))+' ao ano. Pode ser programa subsidiado ou erro de digitação. A simulação segue com o valor informado.'}else al.style.display='none';
 
   animar($('hJuros'),r.jurosHoje);
-  $('hSub').innerHTML='Em '+k+' parcelas, só <b>'+fmt(r.amortHoje)+'</b> viraram patrimônio. E ainda faltam <b>'+f1(faltaA)+' anos</b>.';
+  $('hSub').innerHTML='Em '+k+' parcelas, só <b class="num">'+fmt(r.amortHoje)+'</b> viraram patrimônio. E ainda faltam <b>'+f1(faltaA)+' anos</b> de contrato.';
   const xs=$('xray').children;xs[0].style.width='0';xs[1].style.width='0';
-  requestAnimationFrame(()=>{xs[0].style.width=pAmo+'%';xs[1].style.width=pJur+'%';xs[0].textContent=pAmo>=10?pAmo.toFixed(0)+'%':'';xs[1].textContent=pJur>=10?pJur.toFixed(0)+'% juros':''});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{xs[0].style.width=pAmo+'%';xs[1].style.width=pJur+'%'}));
+  $('lgA').textContent=pAmo.toFixed(0)+'%';$('lgJ').textContent=pJur.toFixed(0)+'%';
 
-  $('rTit').textContent='O que você já pagou nas '+k+' parcelas';
+  $('rTit').textContent='O que você já pagou em '+k+' parcelas';
   $('kPago').textContent=fmt(r.pago);$('kAmo').textContent=fmt(r.amortHoje);$('kJur').textContent=fmt(r.jurosHoje);$('kSaldo').textContent=fmt(r.saldo_k);$('kFalta').textContent=f1(faltaA)+' anos';
-  $('taxa').innerHTML='Taxa do seu contrato, calculada pela parcela: <b>'+pct(aa(iEst))+' ao ano</b> · Sistema '+sistema+(val('banco')?' · '+val('banco'):'');
+  $('taxa').innerHTML='Taxa do seu contrato, calculada pela parcela: <b>'+pct(aa(iEst))+' ao ano</b> · Sistema '+sistema+(val('banco')?' · '+esc(val('banco')):'');
 
   sugestao();
   const tx=parseFloat(val('txadm'))||0,fr=CFG.fr,pc=parseInt(val('prazoc'))||CFG.prazoc,pre=parseFloat(val('pre'))||CFG.prePct,incc=parseFloat(val('incc'))||0;
@@ -464,13 +567,11 @@ $('form').addEventListener('submit',e=>{
   if(nasc){idade=Math.floor((Date.now()-new Date(nasc))/(365.25*864e5));if(idade>0&&idade<120){$('ages').hidden=false;$('aHoje').textContent=idade+' anos';$('aFin').textContent=Math.round(idade+faltaA)+' anos';$('aCon').textContent=Math.round(idade+pc/12)+' anos'}else idade=null}
   if(!idade)$('ages').hidden=true;
 
-  // marcos
-  $('marcos').innerHTML=[5,10,15,20,25,30].map(Y=>{const kY=k+12*Y,id=idade?' <span class="opt">· ~'+(idade+Y)+' anos de idade</span>':'';
-    if(kY>=n){const q=calcular(PV,PMT,n,n,iEst);return '<div class="marco"><h3>Daqui a '+Y+' anos'+id+'</h3><div>Contrato quitado<b></b></div><div>Juros totais<b style="color:var(--red)">'+fmt(q.jurosTot)+'</b></div><div>Virou patrimônio<b style="color:var(--green)">'+fmt(PV)+'</b></div></div>'}
+  $('marcos').innerHTML=[5,10,15,20,25,30].map(Y=>{const kY=k+12*Y,id=idade?' <span class="opt">· ~'+(idade+Y)+' anos</span>':'';
+    if(kY>=n){const q=calcular(PV,PMT,n,n,iEst);return '<div class="marco"><h3>Daqui a '+Y+' anos'+id+'</h3><div>Contrato quitado<b></b></div><div>Juros totais<b style="color:var(--loss)">'+fmt(q.jurosTot)+'</b></div><div>Virou patrimônio<b style="color:var(--green)">'+fmt(PV)+'</b></div></div>'}
     const m=calcular(PV,PMT,n,kY,iEst);
-    return '<div class="marco"><h3>Daqui a '+Y+' anos'+id+'</h3><div>Pagou ao banco<b>'+fmt(m.pago)+'</b></div><div>Foi em juros<b style="color:var(--red)">'+fmt(m.jurosHoje)+'</b></div><div>Virou patrimônio<b style="color:var(--green)">'+fmt(m.amortHoje)+'</b></div><div>Ainda <span class="deve">DEVE</span><b>'+fmt(m.saldo_k)+'</b></div><div>Faltam<b>'+f1((n-kY)/12)+' anos</b></div></div>'}).join('');
+    return '<div class="marco"><h3>Daqui a '+Y+' anos'+id+'</h3><div>Pagou ao banco<b>'+fmt(m.pago)+'</b></div><div>Foi em juros<b style="color:var(--loss)">'+fmt(m.jurosHoje)+'</b></div><div>Virou patrimônio<b style="color:var(--green)">'+fmt(m.amortHoje)+'</b></div><div><span>Ainda <span class="deve">DEVE</span></span><b>'+fmt(m.saldo_k)+'</b></div><div>Faltam<b>'+f1((n-kY)/12)+' anos</b></div></div>'}).join('');
 
-  // dura verdade
   const renda=num('renda');
   $('vParc').innerHTML='Neste mês, dos <b>'+fmt(sistema==='SAC'?PV/n+r.juros_k:PMT)+'</b> da parcela, só <b>'+fmt(r.amort_k)+'</b> reduziram a dívida.'+(renda>0?' E a parcela consome <b>'+(PMT/renda*100).toFixed(0)+'%</b> da sua renda.':'');
   $('vSis').textContent=sistema==='PRICE'?'No sistema Price os juros se concentram no início: a parcela é alta e quase não abate a dívida nos primeiros anos. A amortização de verdade só aparece perto do fim.':'No SAC a amortização é fixa, mas no começo a maior parte da parcela ainda é juros.';
@@ -479,34 +580,30 @@ $('form').addEventListener('submit',e=>{
   animar($('vFut'),r.jurosFut);
   $('vTot').innerHTML='No total, por um crédito de <b>'+fmt(PV)+'</b>, você devolve ao banco cerca de <b>'+fmt(r.totalPago)+'</b> — <b>'+fmt(r.jurosTot)+'</b> só de juros ('+(r.jurosTot/PV*100).toFixed(0)+'% a mais)'+(idade?', e só termina aos <b>'+Math.round(idade+faltaA)+' anos</b>':'')+'.';
   $('vVidaT').innerHTML='Com os <b>'+fmt(r.jurosTot)+'</b> de juros, daria para pagar:';
-  let vh='<div class="kpi"><div class="v">'+Math.floor(r.jurosTot/CFG.carro)+'</div><div class="l">carros de '+fmt(CFG.carro).replace(',00','')+'</div></div><div class="kpi"><div class="v">'+Math.floor(r.jurosTot/CFG.viagem)+'</div><div class="l">viagens de '+fmt(CFG.viagem).replace(',00','')+'</div></div>';
-  if(renda>0)vh+='<div class="kpi"><div class="v">'+f1(r.jurosTot/(renda*12))+'</div><div class="l">anos do seu salário</div></div>';
+  let vh='<div class="kpi"><div class="v num">'+Math.floor(r.jurosTot/CFG.carro)+'</div><div class="l">carros de '+fmt(CFG.carro).replace(',00','')+'</div></div><div class="kpi"><div class="v num">'+Math.floor(r.jurosTot/CFG.viagem)+'</div><div class="l">viagens de '+fmt(CFG.viagem).replace(',00','')+'</div></div>';
+  vh+=renda>0?'<div class="kpi"><div class="v num">'+f1(r.jurosTot/(renda*12))+'</div><div class="l">anos do seu salário</div></div>':'<div class="kpi"><div class="v num">'+f1(r.jurosTot/PMT)+'</div><div class="l">parcelas extras</div></div>';
   $('vida').innerHTML=vh;
 
-  // consórcio
   const C=consorcio(carta,tx,fr,pc,incc),eco=r.totalPago-C.tot,anoCon=(tx+fr)/(pc/12);
   $('cEq').textContent=fmt(carta);$('cFin').textContent=fmt(r.totalPago);
   $('cFin2').textContent=f1(n/12)+' anos · '+fmt(sistema==='SAC'?PV/n+PV*iEst:PMT)+'/mês · '+fmt(r.jurosTot)+' de juros ('+pct(aa(iEst))+' a.a.)';
   $('cCon').textContent=fmt(C.tot);
-  $('cCon2').textContent=f1(pc/12)+' anos · '+fmt(C.parc)+'/mês cheia ('+fmt(carta*pre/100)+' até a contemplação) · '+pct(tx)+' adm'+(fr?' + '+pct(fr)+' FR':'')+' (≈'+pct(anoCon)+' a.a. simples)'+(incc?' · correção de '+pct(incc)+' a.a. incluída':' · sem correção anual');
+  $('cCon2').textContent=f1(pc/12)+' anos · '+fmt(carta*pre/100)+'/mês até a contemplação · '+pct(tx)+' de taxa de administração (≈'+pct(anoCon)+' a.a. simples)'+(incc?' · INCC de '+pct(incc)+' a.a. incluído':'');
   $('cEco').textContent=fmt(Math.max(eco,0));
-  $('cEco2').textContent=eco>0?'Você deixaria de entregar isso ao banco'+(pc<n?' e terminaria '+f1((n-pc)/12)+' anos antes.':'.'):'Com esses parâmetros o consórcio não sai mais barato. Ajuste prazo e taxas com o consultor.';
+  $('cEco2').textContent=eco>0?'Você deixaria de entregar isso ao banco'+(pc<n?' e terminaria '+f1((n-pc)/12)+' anos antes.':'.'):'Com esses parâmetros o consórcio não sai mais barato. O especialista ajusta prazo e estratégia com você.';
 
-  // contrato x hoje
   const pmtHoje=pmtPrice(PV,iMerc,n),rH=calcular(PV,pmtHoje,n,k,iMerc);
-  $('dComo').innerHTML='Para comparar, recalculamos o mesmo crédito e prazo com a taxa de hoje: '+pct(CFG.taxaMercadoAA)+' ao ano + TR = <b>'+pct(aa(iMerc))+' ao ano</b>.';
+  $('dComo').innerHTML='Recalculamos o mesmo crédito e prazo com a taxa de hoje: '+pct(CFG.taxaMercadoAA)+' ao ano + TR = <b>'+pct(aa(iMerc))+' ao ano</b>.';
   $('dInf').textContent=fmt(PMT);$('dInf2').textContent='Taxa do seu contrato: '+pct(aa(iEst))+' a.a.';
   $('dHoje').textContent=fmt(pmtHoje);$('dHoje2').textContent='Mesmo crédito e prazo, Price';
   $('dTxt').innerHTML=pmtHoje>PMT?'Seu contrato tem taxa menor que a de hoje: quem financia agora paga <b>'+fmt(pmtHoje-PMT)+' a mais por mês</b> pelo mesmo crédito. Isso pesa na hora de trocar de imóvel ou fazer um novo financiamento.':'Sua taxa está acima da mínima de mercado de hoje. Vale conversar sobre portabilidade ou estratégias para sair dos juros.';
-  $('dTot').innerHTML='<b>Até o fim, pelo mesmo crédito de '+fmt(PV)+':</b><ul class="list"><li>Seu contrato: <b>'+fmt(r.totalPago)+'</b> ('+fmt(r.totalPago-PV)+' de juros)</li><li>Financiando hoje: <b>'+fmt(rH.totalPago)+'</b> ('+fmt(rH.totalPago-PV)+' de juros)</li><li>Consórcio: <b>'+fmt(C.tot)+'</b> (sem juros)</li></ul>';
+  $('dTot').innerHTML='<b>Até o fim, pelo mesmo crédito de '+fmt(PV)+':</b><ul class="list" style="margin-top:8px"><li>Seu contrato: <b>'+fmt(r.totalPago)+'</b> ('+fmt(r.totalPago-PV)+' de juros)</li><li>Financiando hoje: <b>'+fmt(rH.totalPago)+'</b> ('+fmt(rH.totalPago-PV)+' de juros)</li><li>Consórcio: <b>'+fmt(C.tot)+'</b> (sem juros)</li></ul>';
   const crMesma=creditoPorParcela(PMT,pre);
-  $('dMelhor').innerHTML=crMesma>0?'<b>Com a mesma parcela de '+fmt(PMT)+'/mês</b>, no consórcio Racon (parcela de '+pre.toLocaleString('pt-BR',{maximumFractionDigits:4})+'% do crédito até a contemplação) o crédito simulado chega a cerca de <b>'+fmt(crMesma)+'</b>.':'Fale com o especialista para ver as opções com essa parcela.';
+  $('dMelhor').innerHTML=crMesma>0?'<b>Com a mesma parcela de '+fmt(PMT)+'/mês</b>, no consórcio Racon (parcela de '+pre.toLocaleString('pt-BR',{maximumFractionDigits:4})+'% do crédito até a contemplação) o crédito simulado chega a cerca de <b>'+fmt(crMesma)+'</b>.':'O especialista mostra as opções com essa parcela.';
 
-  // gatilho: parcela atual x consórcio reduzido do mesmo crédito
   const parcConRed=carta*pre/100,parcFinAtual=sistema==='SAC'?PV/n+r.juros_k:PMT;
   if(parcConRed<parcFinAtual){$('calmaNum').hidden=false;$('cmFin').textContent=fmt(parcFinAtual)+'/mês';$('cmCon').textContent=fmt(parcConRed)+'/mês'}else $('calmaNum').hidden=true;
 
-  // resumo
   const linhas=['Raio-X do financiamento','',
     'Nome: '+(val('nome')||'—'),'Telefone: '+(val('tel')||'—'),'Imóvel: '+(val('end')||'—'),val('objetivo')?'Objetivo: '+val('objetivo'):null,val('banco')?'Banco: '+val('banco'):null,
     '','Financiamento: '+fmt(PV)+', parcela '+fmt(PMT)+', '+n+' meses ('+sistema+'), parcela atual '+k+'.',
@@ -514,67 +611,72 @@ $('form').addEventListener('submit',e=>{
     val('seguro')?'Seguro: '+val('seguro'):null,prods.size?'Produtos do banco: '+[...prods].join(', '):null,
     '','Até hoje: pagou '+fmt(r.pago)+', virou patrimônio '+fmt(r.amortHoje)+' ('+pAmo.toFixed(1)+'%), juros '+fmt(r.jurosHoje)+', saldo '+fmt(r.saldo_k)+'.',
     'Faltam '+f1(faltaA)+' anos e '+fmt(r.jurosFut)+' de juros.','Consórcio com o mesmo crédito: '+fmt(C.tot)+' (diferença de '+fmt(Math.max(eco,0))+').',
-    crMesma>0?'Com a mesma parcela, crédito simulado de '+fmt(crMesma)+'.':null].filter(x=>x!==null);
-  resumoTxt=linhas.join('\n');
-  $('fab').style.display='block';
-  lead={valorContratado:PV,parcela:PMT,prazoMeses:n,sistema,parcelaAtual:k,taxaContratoAA:+aa(iEst).toFixed(2),
-    jaPago:+r.pago.toFixed(2),virouPatrimonio:+r.amortHoje.toFixed(2),jurosPagos:+r.jurosHoje.toFixed(2),saldoDevedor:+r.saldo_k.toFixed(2),
-    faltamAnos:+faltaA.toFixed(1),jurosFuturos:+r.jurosFut.toFixed(2),totalFinanciamento:+r.totalPago.toFixed(2),totalConsorcio:+C.tot.toFixed(2),
-    economia:+Math.max(eco,0).toFixed(2),creditoMesmaParcela:crMesma,parcelaConsorcioReduzida:+parcConRed.toFixed(2),
-    idade:idade,renda:renda>0?renda:null,entrada:isFinite(num('entrada'))?num('entrada'):null,banco:val('banco'),seguro:val('seguro'),
-    produtosBanco:[...prods].join(', '),imovel:val('end'),objetivoForm:val('objetivo'),txadm:tx,fr,prazoConsorcio:pc,cartaConsorcio:carta,parcelaPrePct:pre,incc};
-  if(!val('nome')||val('tel').replace(/\D/g,'').length<10)$('falarDados').hidden=false;
+    crMesma>0?'Com a mesma parcela, crédito simulado de '+fmt(crMesma)+'.':null];
+  resumoTxt=linhas.filter(x=>x!==null).join('\n');
+  lead={valorContratado:PV,parcela:PMT,saldoDevedor:r.saldo_k,jurosPagos:r.jurosHoje,totalConsorcio:C.tot,economia:Math.max(eco,0),
+    parcelaConsorcioReduzida:parcConRed,prazoConsorcio:pc,cartaConsorcio:carta,incc,objetivoForm:val('objetivo')};
 
-  // reversa
   $('btnRev').onclick=()=>{const p=num('rev'),o=$('revOut');o.hidden=false;
     if(!(p>0)){o.textContent='Digite quanto você pode pagar por mês.';return}
     const cr=creditoPorParcela(p,pre);
-    if(cr>0){lead.parcelaDesejada=p;lead.creditoSimulado=cr}
-    o.innerHTML=cr>0?'Com <b>'+fmt(p)+'/mês</b> (parcela reduzida, antes da contemplação) você alcança um crédito de aproximadamente <b>'+fmt(cr)+'</b>.<button type="button" class="btn js-esp" data-ctx="Simulação reversa">Quero a consultoria gratuita</button>':'Com esse valor ainda não há plano. Fale com o especialista.'};
+    o.innerHTML=cr>0?'Com <b>'+fmt(p)+'/mês</b> (parcela reduzida, antes da contemplação) você alcança um crédito de aproximadamente <b>'+fmt(cr)+'</b>.':'Com esse valor ainda não há plano. O especialista mostra as alternativas.';
+    if(cr>0)resumoTxt=resumoTxt.split('\nSimulação reversa:')[0]+'\nSimulação reversa: '+fmt(p)+'/mês → crédito de cerca de '+fmt(cr)+'.'};
 
-
-  $('res').style.display='block';$('hero').scrollIntoView({behavior:'smooth'});
+  $('res').style.display='block';if(estado!=='sent')$('fab').style.display='inline-flex';
+  $('hero').scrollIntoView({behavior:'smooth'});
 });
-['Aluguel','Comprar e vender','Aposentadoria imobiliária','Alavancagem patrimonial','Apenas moradia','Quitar o financiamento'].forEach(o=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=o;
-  b.addEventListener('click',()=>{objetivoSel=o;document.querySelectorAll('#ops .chip').forEach(x=>x.classList.toggle('sel',x===b))});$('ops').appendChild(b)});
 
-function contato(){const nome=(val('nome')||val('nome2')).trim(),tel=(val('tel').replace(/\D/g,'').length>=10?val('tel'):val('tel2'));return{nome,tel,dig:tel.replace(/\D/g,'')}}
-function enviar(acao,ctx){
-  if(!lead)return Promise.resolve(false);
-  if(!CFG.sheetsUrl)return Promise.reject(new Error('envio não configurado'));
-  if($('hp').value)return Promise.resolve(true); // honeypot: robô, não envia
-  const c=contato(),L=lead,f=v=>v>0?fmt(v):'—',x='—';
+['Quitar o financiamento','Trocar de imóvel','Renda com aluguel','Aposentadoria imobiliária','Alavancagem patrimonial','Apenas moradia'].forEach(o=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=o;
+  b.addEventListener('click',()=>{objetivoSel=objetivoSel===o?'':o;document.querySelectorAll('#ops .chip').forEach(x=>x.classList.toggle('sel',x.textContent===objetivoSel))});$('ops').appendChild(b)});
+
+/* ================= CTA: um único fluxo, sem gravação repetida ================= */
+let estado='idle',ctxAtual='CTA';          // idle | sending | sent
+const SENT_KEY='raiox_enviado';
+function contato(){const nome=(val('nome')||val('mNome')).trim(),tel=val('tel').replace(/\D/g,'').length>=10?val('tel'):val('mTel');return{nome,tel,dig:tel.replace(/\D/g,'')}}
+function jaEnviado(dig){try{const s=JSON.parse(localStorage.getItem(SENT_KEY)||'{}');return s.d===dig&&Date.now()-s.t<CFG.bloqueioHoras*36e5}catch(e){return false}}
+function marcar(dig){try{localStorage.setItem(SENT_KEY,JSON.stringify({d:dig,t:Date.now()}))}catch(e){}}
+function abrir(view){const d=$('dlg');d.dataset.view=view;$('ov').classList.add('on');$('dlgX').hidden=view==='enviando';
+  setTimeout(()=>{const f=view==='dados'?$('mNome'):view==='ok'?$('okFechar'):view==='erro'?$('errTentar'):null;if(f)f.focus()},50)}
+function fechar(){if(estado==='sending')return;$('ov').classList.remove('on')}
+function concluido(c){estado='sent';
+  $('okNome').textContent=c.nome?', '+c.nome.split(' ')[0]:'';$('okTel').textContent=c.tel;
+  document.querySelectorAll('.js-esp').forEach(b=>{b.classList.add('done');b.disabled=false;b.textContent='Solicitação enviada'});
+  $('fab').style.display='none';abrir('ok')}
+function enviar(c){
   // As 25 primeiras chaves seguem EXATAMENTE a ordem das colunas da planilha "Captação Simulador patrimonio"
   // (o script grava Object.values na ordem das chaves). As demais caem nas colunas seguintes (Z em diante).
+  const L=lead,f=v=>v>0?fmt(v):'—',x='—';
   const body={
     timestamp:new Date().toLocaleString('pt-BR'),nome:c.nome,email:'',telefone:c.tel,
     parcela:f(L.parcelaConsorcioReduzida),prazo:L.prazoConsorcio+' meses',incc:L.incc+'% a.a.',aluguel:x,taxaFundo:x,seguro:x,
     mesContemplacao:x,creditoInicial:f(L.cartaConsorcio),parcelaPos:x,desembolsoTotal:f(L.totalConsorcio),
     c1CreditoContempl:x,c1AgioBruto:x,c1RetornoLiquido:x,c1ROITotal:x,c1ROIMensal:x,c2ValorImovel:x,c2RendaBrutaMensal:x,c2ROIMensal:x,
     c3CapitalInicial:x,c3ValorFinal:x,c3GanhoLiquido:x,
-    origem:'Raio-X Financiamento',objetivo:objetivoSel||L.objetivoForm||'Sair dos juros do financiamento',clicouEm:ctx,
+    origem:'Raio-X Financiamento',objetivo:objetivoSel||L.objetivoForm||'Sair dos juros do financiamento',clicouEm:ctxAtual,
     valorFinanciado:f(L.valorContratado),parcelaFinanciamento:f(L.parcela),saldoDevedor:f(L.saldoDevedor),jurosPagos:f(L.jurosPagos),
     economiaConsorcio:f(L.economia),consultorRef:new URLSearchParams(location.search).get('ref')||'',resumo:resumoTxt};
-  return fetch(CFG.sheetsUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(()=>true);
+  return fetch(CFG.sheetsUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
 }
-document.addEventListener('click',e=>{
-  const b=e.target.closest('.js-esp');if(!b)return;
-  const er=$('falarErro'),ok=$('falarOk');er.style.display='none';
-  if(!lead){$('form').scrollIntoView({behavior:'smooth'});return}
+function seguir(){
   const c=contato();
-  if(!c.nome||c.dig.length<10){$('falarDados').hidden=false;$('falar').scrollIntoView({behavior:'smooth'});
-    if(b.closest('#falar')){er.textContent='Informe seu nome e um WhatsApp com DDD para a Jéssica te chamar.';er.style.display='block'}else setTimeout(()=>$('nome2').focus(),400);return}
-  if(enviadoEsp||enviando){ok.style.display=enviadoEsp?'block':'none';$('falar').scrollIntoView({behavior:'smooth'});return}
-  enviando=true;const txt=b.textContent;b.disabled=true;b.textContent='Enviando…';
-  enviar('especialista',b.dataset.ctx||'CTA').then(()=>{
-    enviadoEsp=true;enviando=false;b.textContent='Enviado ✓';
-    ok.innerHTML='<b>Pronto, '+c.nome.split(' ')[0].replace(/[<>&]/g,'')+'!</b> Recebemos o seu raio-X. A Jéssica, da equipe Alavanca Patrimonial, vai te chamar no WhatsApp '+c.tel.replace(/[<>&]/g,'')+' em horário comercial para entender o seu momento e agendar a conversa com o especialista.';
-    ok.style.display='block';document.querySelectorAll('.js-esp').forEach(x=>{if(x!==b)x.textContent='Enviado ✓ — a Jéssica vai te chamar'});
-    if(b.id!=='fab')$('falar').scrollIntoView({behavior:'smooth'});$('fab').style.display='none';
-  }).catch(()=>{enviando=false;b.disabled=false;b.textContent=txt;er.textContent='Não consegui enviar agora. Tente de novo em instantes'+(CFG.whatsapp?' ou fale direto pelo WhatsApp.':'.');er.style.display='block';$('falar').scrollIntoView({behavior:'smooth'})});
-});
-$('btnCopy').addEventListener('click',()=>{const b=$('btnCopy');try{navigator.clipboard.writeText(resumoTxt).then(()=>b.textContent='Resumo copiado',()=>b.textContent='Não consegui copiar')}catch(e){b.textContent='Não consegui copiar'}});
-$('btnPrint').addEventListener('click',()=>{try{window.print()}catch(e){}});
+  if(!c.nome||c.dig.length<10){abrir('dados');return}
+  if(estado==='sent'){abrir('ok');return}
+  if(estado==='sending')return;
+  if($('hp').value||jaEnviado(c.dig)){concluido(c);return}   // robô ou mesmo WhatsApp já enviado: não grava de novo
+  estado='sending';abrir('enviando');
+  enviar(c).then(()=>{marcar(c.dig);concluido(c)}).catch(()=>{estado='idle';abrir('erro')});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.js-esp');if(!b)return;
+  if(!lead){$('form').scrollIntoView({behavior:'smooth'});return}
+  if(estado==='idle')ctxAtual=b.dataset.ctx||'CTA';seguir()});
+$('dlgForm').addEventListener('submit',e=>{e.preventDefault();const m=$('mErro');m.style.display='none';
+  if(!val('mNome')||val('mTel').replace(/\D/g,'').length<10){m.textContent='Informe seu nome e um WhatsApp com DDD.';m.style.display='block';return}
+  seguir()});
+$('dlgX').addEventListener('click',fechar);$('okFechar').addEventListener('click',fechar);$('errTentar').addEventListener('click',seguir);
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))fechar()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
+
+$('btnPrint').addEventListener('click',()=>{document.querySelectorAll('details.sec').forEach(d=>d.open=true);setTimeout(()=>{try{window.print()}catch(e){}},150)});
 /* auto-altura quando embutido em iframe no site */
 const postH=()=>{try{parent.postMessage({calcHeight:document.documentElement.scrollHeight},'*')}catch(e){}};addEventListener('load',postH);addEventListener('resize',postH);setInterval(postH,800);
 }
